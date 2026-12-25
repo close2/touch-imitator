@@ -1,0 +1,115 @@
+(footprint "PT26-21C_ReverseMount"
+	(version 20240108)
+	(generator "touch_imitator_gen")
+	(layer "F.Cu")
+	(descr "Everlight PT26-21C/TR8 reverse-mount phototransistor: the dome goes down through the cut-out. Pad 1 emitter, pad 2 collector. The part is symmetric, so turn it until its collector is on pad 2."
+	)
+	(attr smd)
+	(property "Reference" "REF**"
+		(at 0 -1.5 0)
+		(layer "F.Fab")
+		(effects
+			(font (size 0.5 0.5) (thickness 0.075))
+		)
+	)
+	(property "Value" "PT26-21C"
+		(at 0 1.5 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font (size 0.5 0.5) (thickness 0.075))
+		)
+	)
+	(fp_rect
+		(start -1.6 -0.8)
+		(end 1.6 0.8)
+		(stroke (width 0.1) (type solid))
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_rect
+		(start -1.7 -0.9)
+		(end 1.7 0.9)
+		(stroke (width 0.05) (type solid))
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(fp_text user "C"
+		(at 2 0 0)
+		(layer "F.Fab")
+		(effects
+			(font (size 0.6 0.6) (thickness 0.09))
+		)
+	)
+	(fp_text user "E"
+		(at -2 0 0)
+		(layer "F.Fab")
+		(effects
+			(font (size 0.6 0.6) (thickness 0.09))
+		)
+	)
+	(pad "1" smd roundrect
+		(at -2 0)
+		(size 1.4 1.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+	)
+	(pad "2" smd roundrect
+		(at 2 0)
+		(size 1.4 1.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+	)
+	(fp_line
+		(start -0.6 -1.1)
+		(end 0.6 -1.1)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+	(fp_line
+		(start 1.1 -0.6)
+		(end 1.1 0.6)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+	(fp_line
+		(start 0.6 1.1)
+		(end -0.6 1.1)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+	(fp_line
+		(start -1.1 0.6)
+		(end -1.1 -0.6)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+	(fp_arc
+		(start 0.6 -1.1)
+		(mid 0.953553 -0.953553)
+		(end 1.1 -0.6)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+	(fp_arc
+		(start 1.1 0.6)
+		(mid 0.953553 0.953553)
+		(end 0.6 1.1)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+	(fp_arc
+		(start -0.6 1.1)
+		(mid -0.953553 0.953553)
+		(end -1.1 0.6)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+	(fp_arc
+		(start -1.1 -0.6)
+		(mid -0.953553 -0.953553)
+		(end -0.6 -1.1)
+		(stroke (width 0.1) (type solid))
+		(layer "Edge.Cuts")
+	)
+)

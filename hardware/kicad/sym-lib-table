@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "touch-imitator")(type "KiCad")(uri "${KIPRJMOD}/touch-imitator.kicad_sym")(options "")(descr "Project symbols"))
+)

@@ -1,0 +1,19 @@
+Qty,References,Value,Footprint,Part,Source,Note
+4,C1 C2 C5 C6,10u,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,CL21A106KOQNNNG,inventory,
+1,C3,100u,C_1210_3225Metric_Pad1.33x2.70mm_HandSolder,1210 100uF 16V,inventory,Holds the rail up during radio bursts
+13,C4 C7 C8 C9 C10 C11 C12 C13 C14 C15 C16 C17 C18,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,KGM21KR51H104KU,inventory,C12 C14 C16 C18: 10 ms low-pass against display flicker.
+1,D1,1N5819,D_SOD-123,1N5819 SOD-123,inventory,Reverse-polarity clamp: a reversed supply trips F1
+1,D2,red,LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder,1206 LED red,inventory,Error / residual heat
+1,D3,green,LED_1206_3216Metric_Pad1.42x1.75mm_HandSolder,1206 LED green,inventory,Running / link ok
+1,F1,500mA PTC,Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder,SMD1812B050TF,inventory,
+18,K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 K13 K14 K15 K16 K17 K18,AQY221N2S,SOP-4_3.8x4.1mm_P2.54mm,Panasonic AQY221N2S,buy,"Low-capacitance photo relay (about 1 pF open). CPC1017N from the inventory fits the same pads for a first trial, but has 5 pF or more. 9 of these belong to optional keys (K2 K3 K4 K5 K10 K11 K12 K17 K18)."
+32,Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11 Q12 Q13 Q14 Q15 Q16 Q17 Q18 Q19 Q20 Q21 Q22 Q23 Q24 Q25 Q26 Q27 Q28 Q29 Q30 Q31 Q32,PT26-21C,PT26-21C_ReverseMount,Everlight PT26-21C/TR8,buy,"Reverse-mount phototransistor, dome down through the board. Check which end is the collector before soldering."
+8,R1 R2 R3 R4 R5 R6 R7 R9,1k,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,CRG0603F1K0,inventory,"R1: EN pull-up; with the 10u capacitor gives a 10 ms power-on delay. R4: Limits current from the 5 V pull-up inside the TJA1050. R5: 5 V to 3.3 V divider, upper leg. R6: Divider, lower leg 1 of 2. R7: Divider, lower leg 2 of 2. R9: Keeps every relay off during reset and boot."
+1,R8,120R,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,,common value,Bus termination; 100R from the inventory also works on a short cable
+18,R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R23 R24 R25 R26 R27,470R,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,ERJ-3GEYJ471V,inventory,9 of these belong to optional keys (R11 R12 R13 R14 R19 R20 R21 R26 R27).
+4,R28 R29 R30 R31,100k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,,common value,Sensor load. Raise it if the lit/unlit difference is too small.
+1,U1,ESP32-WROOM-32,ESP32-WROOM-32_TightCourtyard,,inventory,"-32, -32D or -32E. Antenna end points left; no copper below it."
+1,U2,AP2115M-3.3,SOIC-8_3.9x4.9mm_P1.27mm,AP2115M-3.3TRG1,inventory,
+1,U3,TJA1050T,SOIC-8_3.9x4.9mm_P1.27mm,"TJA1050T/CM,118",inventory,
+3,U4 U5 U6,74HC595,SOIC-16_3.9x9.9mm_P1.27mm,74HC595D,inventory,
+4,U7 U8 U9 U10,74HC4051,SOIC-16_3.9x9.9mm_P1.27mm,74HC4051D,inventory,

@@ -1,0 +1,13 @@
+# downloads and intermediate files of build.sh
+.cache/
+# KiCad: local state, backups, lock files
+*.kicad_prl
+*.kicad_pcb.prev
+*-backups/
+~*.lck
+*.lck
+fp-info-cache
+# FreeCAD backups
+*.FCBak
+*.FCStd1
+__pycache__/
