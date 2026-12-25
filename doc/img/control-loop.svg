@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">
+  <style>
+    text { fill: #1f2328; }
+    .m { fill: #656d76; font-size: 11px; }
+    .b { font-weight: 600; }
+    .box { fill: #ffffff; stroke: #8c959f; }
+    .ink { stroke: #1f2328; fill: none; stroke-width: 1.5; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+  <rect width="700" height="190" fill="#ffffff"/>
+
+  <rect class="box" x="10" y="20" width="110" height="50" rx="8"/>
+  <text class="b" x="65" y="42" text-anchor="middle">Knob box</text>
+  <text class="m" x="65" y="58" text-anchor="middle">you set 6</text>
+
+  <rect class="box" x="200" y="20" width="120" height="50" rx="8"/>
+  <text class="b" x="260" y="42" text-anchor="middle">ESP32</text>
+  <text class="m" x="260" y="58" text-anchor="middle">wants 6, sees 4</text>
+
+  <rect class="box" x="400" y="20" width="120" height="50" rx="8"/>
+  <text class="b" x="460" y="42" text-anchor="middle">Copper pads</text>
+  <text class="m" x="460" y="58" text-anchor="middle">tap up</text>
+
+  <rect class="box" x="590" y="70" width="100" height="50" rx="8"/>
+  <text class="b" x="640" y="92" text-anchor="middle">Stove</text>
+  <text class="m" x="640" y="108" text-anchor="middle">unmodified</text>
+
+  <rect class="box" x="400" y="120" width="120" height="50" rx="8"/>
+  <text class="b" x="460" y="142" text-anchor="middle">Display</text>
+  <text class="m" x="460" y="158" text-anchor="middle">now shows 5</text>
+
+  <rect class="box" x="200" y="120" width="120" height="50" rx="8"/>
+  <text class="b" x="260" y="142" text-anchor="middle">Light sensors</text>
+  <text class="m" x="260" y="158" text-anchor="middle">decode segments</text>
+
+  <g class="ink" marker-end="url(#a)">
+    <path d="M120 45 H198"/>
+    <path d="M320 45 H398"/>
+    <path d="M520 45 H640 V68"/>
+    <path d="M640 120 V145 H522"/>
+    <path d="M400 145 H322"/>
+    <path d="M260 120 V72"/>
+  </g>
+  <text class="m" x="160" y="38" text-anchor="middle">BLE or cable</text>
+  <text class="m" x="570" y="38" text-anchor="middle">through glass</text>
+  <text class="m" x="570" y="162" text-anchor="middle">through glass</text>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 350" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">
+  <style>
+    text { fill: #1f2328; }
+    .m { fill: #656d76; font-size: 11px; }
+    .s { font-size: 11px; }
+    .b { font-weight: 600; }
+    .lead { stroke: #656d76; stroke-width: 1; fill: none; }
+    .glass { fill: #eef1f4; stroke: #c4ccd4; }
+    .steel { fill: #d8dde3; stroke: #8c959f; }
+    .pad { fill: #7c5cd6; fill-opacity: .18; stroke: #7c5cd6; stroke-width: 1.5; }
+    .cu { fill: #d9822b; }
+    .cuS { stroke: #d9822b; fill: none; }
+    .ls { fill: #1f8fd6; }
+    .lsS { stroke: #1f8fd6; fill: none; }
+    .pwr { fill: #2e9e5b; fill-opacity: .2; stroke: #2e9e5b; }
+    .box { fill: #ffffff; stroke: #8c959f; }
+    .chip { fill: #30363d; }
+    .ink { stroke: #1f2328; fill: none; }
+  </style>
+  <rect width="700" height="350" fill="#ffffff"/>
+
+  <!-- countertop -->
+  <rect class="steel" x="520" y="176" width="170" height="46"/>
+  <text class="m" x="625" y="203" text-anchor="middle">countertop</text>
+  <!-- glass -->
+  <rect class="glass" x="30" y="146" width="540" height="26"/>
+  <text class="m" x="42" y="163">glass, about 4 mm</text>
+  <!-- frame -->
+  <rect class="steel" x="560" y="142" width="16" height="33"/>
+
+  <!-- stove internals -->
+  <line class="ink" x1="130" y1="212" x2="380" y2="212" stroke-width="3"/>
+  <rect class="box" x="180" y="176" width="44" height="34"/>
+  <text class="s" x="202" y="197" text-anchor="middle">LED</text>
+  <path class="ink" d="M300 210 v-6 l-8 -4 l16 -4 l-16 -4 l16 -4 l-8 -4 v-4" stroke-width="1.5"/>
+  <rect class="chip" x="284" y="173" width="32" height="4"/>
+
+  <!-- cover -->
+  <rect class="pad" x="110" y="102" width="462" height="44" rx="10"/>
+  <!-- flex -->
+  <path class="cuS" d="M124 141 H582 V179 H514 V242 H470" stroke-width="2.5"/>
+  <!-- copper touch pad -->
+  <rect class="cu" x="282" y="134" width="36" height="7"/>
+  <path class="cuS" d="M290 146 V172 M300 146 V172 M310 146 V172" stroke-width="1" stroke-dasharray="3 3"/>
+  <!-- switch -->
+  <rect class="chip" x="326" y="131" width="12" height="9" rx="1"/>
+  <!-- light sensor -->
+  <rect class="ls" x="194" y="130" width="16" height="10"/>
+  <path class="lsS" d="M196 176 V142 M202 176 V142 M208 176 V142" stroke-width="1" stroke-dasharray="3 3"/>
+  <!-- esp -->
+  <rect class="chip" x="392" y="120" width="64" height="20" rx="2"/>
+  <!-- psu -->
+  <rect class="pwr" x="376" y="224" width="94" height="36" rx="4"/>
+  <text class="s" x="423" y="246" text-anchor="middle">5 V supply</text>
+
+  <!-- labels above -->
+  <path class="lead" d="M202 128 V50"/>
+  <text class="b" x="202" y="30" text-anchor="middle">Light sensor</text>
+  <text class="m" x="202" y="44" text-anchor="middle">reads one segment</text>
+
+  <path class="lead" d="M300 132 V50"/>
+  <text class="b" x="300" y="30" text-anchor="middle">Copper pad</text>
+  <text class="m" x="300" y="44" text-anchor="middle">fake finger</text>
+
+  <path class="lead" d="M332 129 V74 H352"/>
+  <text class="s" x="356" y="78">switch to ground</text>
+
+  <path class="lead" d="M424 118 V50"/>
+  <text class="b" x="424" y="30" text-anchor="middle">ESP32</text>
+
+  <path class="lead" d="M150 102 V78 H110"/>
+  <text class="b" x="104" y="76" text-anchor="end">Cover pad</text>
+  <text class="m" x="104" y="90" text-anchor="end">silicone or 3D print</text>
+
+  <!-- labels below -->
+  <path class="lead" d="M202 212 V290"/>
+  <text class="s" x="202" y="304" text-anchor="middle">stove's 7-segment</text>
+  <text class="s" x="202" y="318" text-anchor="middle">display</text>
+
+  <path class="lead" d="M300 212 V290"/>
+  <text class="s" x="300" y="304" text-anchor="middle">stove's touch</text>
+  <text class="s" x="300" y="318" text-anchor="middle">electrode</text>
+
+  <path class="lead" d="M582 160 H610 V112"/>
+  <text class="b" x="592" y="78">Flex tail</text>
+  <text class="m" x="592" y="92">power, maybe data,</text>
+  <text class="m" x="592" y="106">over the frame</text>
+
+  <path class="lead" d="M548 179 V290"/>
+  <text class="s" x="548" y="304" text-anchor="middle">squeezed between</text>
+  <text class="s" x="548" y="318" text-anchor="middle">hob rim and countertop</text>
+
+  <text class="m" x="30" y="340">Back of the hob is left, front is right. Not to scale.</text>
+</svg>

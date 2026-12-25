@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 410" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">
+  <style>
+    text { fill: #1f2328; }
+    .m { fill: #656d76; font-size: 11px; }
+    .b { font-weight: 600; }
+    .lead { stroke: #656d76; stroke-width: 1; fill: none; }
+    .glass { fill: #eef1f4; stroke: #c4ccd4; }
+    .steel { fill: #d8dde3; stroke: #8c959f; }
+    .zone { stroke: #8c959f; fill: none; stroke-width: 1.2; }
+    .pad { fill: #7c5cd6; fill-opacity: .18; stroke: #7c5cd6; stroke-width: 1.5; }
+    .cu { fill: #d9822b; }
+    .ls { fill: #1f8fd6; }
+    .pwr { fill: #2e9e5b; fill-opacity: .2; stroke: #2e9e5b; }
+    .box { fill: #ffffff; stroke: #8c959f; }
+    .chip { fill: #30363d; }
+    .ink { stroke: #1f2328; fill: none; }
+  </style>
+  <rect width="700" height="410" fill="#ffffff"/>
+
+  <!-- hob -->
+  <rect class="steel" x="20" y="10" width="440" height="340" rx="6"/>
+  <rect class="glass" x="30" y="20" width="420" height="320" rx="2"/>
+  <circle class="zone" cx="115" cy="100" r="66"/>
+  <circle class="zone" cx="330" cy="100" r="66"/>
+  <circle class="zone" cx="115" cy="240" r="66"/>
+  <circle class="zone" cx="365" cy="215" r="46"/>
+  <text class="m" x="115" y="104" text-anchor="middle">zone</text>
+  <text class="m" x="330" y="104" text-anchor="middle">zone</text>
+  <text class="m" x="115" y="244" text-anchor="middle">zone</text>
+  <text class="m" x="365" y="219" text-anchor="middle">zone</text>
+
+  <!-- cover pad -->
+  <rect class="pad" x="212" y="280" width="234" height="64" rx="10"/>
+  <g class="cu">
+    <rect x="222" y="318" width="9" height="9" rx="2"/><rect x="236" y="318" width="9" height="9" rx="2"/>
+    <rect x="262" y="310" width="9" height="9" rx="2"/><rect x="276" y="310" width="9" height="9" rx="2"/>
+    <rect x="262" y="326" width="9" height="9" rx="2"/><rect x="276" y="326" width="9" height="9" rx="2"/>
+    <rect x="318" y="318" width="9" height="9" rx="2"/><rect x="344" y="318" width="9" height="9" rx="2"/>
+    <rect x="388" y="310" width="9" height="9" rx="2"/><rect x="402" y="310" width="9" height="9" rx="2"/>
+    <rect x="388" y="326" width="9" height="9" rx="2"/><rect x="402" y="326" width="9" height="9" rx="2"/>
+  </g>
+  <g class="ls">
+    <rect x="249" y="310" width="8" height="9"/><rect x="249" y="326" width="8" height="9"/>
+    <rect x="331" y="318" width="8" height="9"/>
+    <rect x="416" y="310" width="8" height="9"/><rect x="416" y="326" width="8" height="9"/>
+  </g>
+  <rect class="chip" x="312" y="287" width="34" height="16" rx="2"/>
+
+  <!-- tail -->
+  <rect class="pwr" x="322" y="344" width="22" height="22"/>
+  <path d="M333 366 v16" stroke="#2e9e5b" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+  <path class="lead" d="M318 376 H300"/>
+  <text class="b" x="294" y="374" text-anchor="end">Flex tail wraps under the hob</text>
+  <text class="m" x="294" y="389" text-anchor="end">power, plus data wires if the knobs are cabled</text>
+
+  <!-- callouts -->
+  <path class="lead" d="M329 287 L470 146 H500"/>
+  <text class="b" x="506" y="142">ESP32</text>
+  <text class="m" x="506" y="157">on the flex, under the cover</text>
+
+  <path class="lead" d="M446 292 L480 196 H500"/>
+  <text class="b" x="506" y="192">Cover pad</text>
+  <text class="m" x="506" y="207">over a flex PCB</text>
+
+  <rect class="cu" x="506" y="228" width="9" height="9" rx="2"/>
+  <text x="522" y="237">copper pad over each key</text>
+  <rect class="ls" x="506" y="248" width="9" height="9"/>
+  <text x="522" y="257">light sensor per segment</text>
+
+  <!-- knob box -->
+  <rect class="box" x="506" y="290" width="180" height="56" rx="8"/>
+  <g>
+    <circle class="box" cx="536" cy="318" r="12"/><line class="ink" x1="536" y1="318" x2="536" y2="308" stroke-width="2"/>
+    <circle class="box" cx="576" cy="318" r="12"/><line class="ink" x1="576" y1="318" x2="584" y2="311" stroke-width="2"/>
+    <circle class="box" cx="616" cy="318" r="12"/><line class="ink" x1="616" y1="318" x2="608" y2="311" stroke-width="2"/>
+    <circle class="box" cx="656" cy="318" r="12"/><line class="ink" x1="656" y1="318" x2="666" y2="318" stroke-width="2"/>
+  </g>
+  <path d="M446 330 H506" stroke="#656d76" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+  <text class="b" x="506" y="366">Knob box, elsewhere</text>
+  <text class="m" x="506" y="381">Bluetooth or cable link</text>
+</svg>
