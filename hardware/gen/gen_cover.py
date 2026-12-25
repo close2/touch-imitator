@@ -451,6 +451,8 @@ def dress(doc, body):
 
 def main():
     doc = App.newDocument("TouchImitatorCover")
+    doc.License = "Apache-2.0"
+    doc.LicenseURL = "https://www.apache.org/licenses/LICENSE-2.0"
     sh, body = build(doc)
 
     notes = doc.addObject("App::TextDocument", "ReadMe")
