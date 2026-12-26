@@ -4,6 +4,7 @@
     gen_pcb.py place            footprints, outline, keep-outs, fixed tracks
     gen_pcb.py dsn  <file.dsn>  export for the autorouter
     gen_pcb.py ses  <file.ses>  read the routed tracks back, pour ground, save
+    gen_pcb.py finish           redo ground vias and areas on the routed board
 
 Run with the system Python that can `import pcbnew`.
 """
@@ -313,23 +314,101 @@ def export_dsn(path):
     return 0 if ok else 1
 
 
+def stitch(board, B, dia=0.8, drill=0.4, pitch=4.0):
+    """Ground vias for the areas on the glass side, set after routing.
+
+    A via goes onto an existing top-side ground track inside a ground strip,
+    wherever it keeps its distance from everything else on both layers.  The
+    design rule check afterwards is the judge; this only finds candidates.
+    """
+    r = dia / 2
+    tracks, vias = [], []
+    for t in board.Tracks():
+        if t.Type() == pcbnew.PCB_VIA_T:
+            vias.append((to_board(t.GetPosition()), t.GetWidth(pcbnew.F_Cu) / 1e6, t.GetNetname()))
+        else:
+            tracks.append((to_board(t.GetStart()), to_board(t.GetEnd()), t.GetWidth() / 1e6,
+                           t.GetNetname(), t.GetLayer()))
+    boxes = []                                   # pads, and holes cut into the board
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            bb = pad.GetBoundingBox()
+            boxes.append((to_board(bb.GetOrigin()), to_board(bb.GetEnd()), 0.3))
+        for item in fp.GraphicalItems():
+            if item.GetLayer() == pcbnew.Edge_Cuts:
+                bb = item.GetBoundingBox()
+                boxes.append((to_board(bb.GetOrigin()), to_board(bb.GetEnd()), 0.5))
+
+    def seg_dist(p, a, b_):
+        dx, dy = b_[0] - a[0], b_[1] - a[1]
+        n = dx * dx + dy * dy
+        u = 0 if n == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n))
+        return math.dist(p, (a[0] + u * dx, a[1] + u * dy))
+
+    def free(p):
+        for a, b_, w, net, _layer in tracks:
+            if net != "GND" and seg_dist(p, a, b_) < r + w / 2 + (1.0 if net.startswith("PAD_") else 0.25):
+                return False
+        for q, d_, net in vias:
+            if math.dist(p, q) < r + d_ / 2 + (0.6 if net == "GND" else 0.3):
+                return False
+        for (ax, ay), (bx, by), margin in boxes:
+            x0, x1, y0, y1 = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
+            if math.hypot(max(x0 - p[0], 0, p[0] - x1), max(y0 - p[1], 0, p[1] - y1)) < r + margin:
+                return False
+        return True
+
+    placed = []
+    for a, b_, w, net, layer in tracks:
+        if net != "GND" or layer != pcbnew.F_Cu:
+            continue
+        steps = max(1, int(math.dist(a, b_) / 0.5))
+        for i in range(steps + 1):
+            p = (a[0] + (b_[0] - a[0]) * i / steps, a[1] + (b_[1] - a[1]) * i / steps)
+            inside = any(x0 + 1.0 < p[0] < x1 - 1.0 for x0, x1 in g.GROUND_STRIPS) \
+                and g.BOARD_Y0 + 1.2 < p[1] < g.BOARD_Y1 - 1.2
+            if inside and all(math.dist(p, q) >= pitch for q in placed) and free(p):
+                B.via(p, "GND", dia=dia, drill=drill, lock=True)   # locked = ours
+                vias.append((p, dia, "GND"))
+                placed.append(p)
+    print("ground stitching: %d vias" % len(placed))
+
+
 def import_ses(path):
     board = pcbnew.LoadBoard(PCB)
     ok = pcbnew.ImportSpecctraSES(board, path)
     print("SES import:", ok)
+    finish(board)
+    return 0 if ok else 1
+
+
+def finish(board):
+    """Ground vias and ground areas on a routed board.  Can be run again."""
     B = Builder(board)
+    have = {z.GetZoneName() for z in board.Zones()}
+    stitched = any(t.Type() == pcbnew.PCB_VIA_T and t.IsLocked() and t.GetNetname() == "GND"
+                   for t in board.Tracks())
+    add = lambda pts, layers, name: name in have or B.zone(pts, layers, net="GND", name=name)
     # ground pours around the controller only - none near the touch pads
     gx0, gx1 = g.MODULE_X0 + g.ANTENNA_LEN + 0.5, 164.2
     gy0, gy1 = 13.6, g.BOARD_Y1 - 0.6
     pts = [(gx0, gy0), (gx1, gy0), (gx1, gy1), (gx0, gy1)]
-    B.zone(pts, [pcbnew.F_Cu], net="GND", name="GND top")
-    B.zone(pts, [pcbnew.B_Cu], net="GND", name="GND bottom")
+    add(pts, [pcbnew.F_Cu], "GND top")
+    add(pts, [pcbnew.B_Cu], "GND bottom")
+    if not stitched:
+        stitch(board, B)
+    for i, (sx0, sx1) in enumerate(g.GROUND_STRIPS):
+        add([(sx0, g.BOARD_Y0 + 0.5), (sx1, g.BOARD_Y0 + 0.5),
+             (sx1, g.BOARD_Y1 - 0.5), (sx0, g.BOARD_Y1 - 0.5)], [pcbnew.B_Cu], "GND strip %d" % (i + 1))
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    for z in board.Zones():
+        if z.GetZoneName().startswith("GND strip"):
+            z.CalculateFilledArea()
+            print(    "%s: %.0f mm2 of copper on the glass side" % (z.GetZoneName(), z.GetFilledArea() / 1e12))
     pcbnew.SaveBoard(PCB, board)
-    tracks = [t for t in board.GetTracks()]
+    tracks = [t for t in board.Tracks()]
     vias = sum(1 for t in tracks if t.Type() == pcbnew.PCB_VIA_T)
     print("board saved: %d track segments, %d vias" % (len(tracks) - vias, vias))
-    return 0 if ok else 1
 
 
 if __name__ == "__main__":
@@ -340,5 +419,7 @@ if __name__ == "__main__":
         sys.exit(export_dsn(sys.argv[2]))
     elif cmd == "ses":
         sys.exit(import_ses(sys.argv[2]))
+    elif cmd == "finish":
+        finish(pcbnew.LoadBoard(PCB))
     else:
         sys.exit(__doc__)

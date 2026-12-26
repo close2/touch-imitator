@@ -130,7 +130,10 @@ else on the board takes well under 0.5 mA together.
 1. **No ground reference.** A key reacts because the pad is tied to something
    with a lot of capacitance to the hob's electronics. On `main` that is the
    supply under the hob. Here the board floats, and its own copper plus the
-   cell may be too little. Try this before building anything: run the wired
+   cell may be too little. To enlarge the path, the glass side carries ground
+   copper in the two strips between the key groups (about 700 mm² in all,
+   tied to ground by 9 vias; it still keeps 7.5 mm from every key centre).
+   Whether that is enough is unknown. Try this before building anything: run the wired
    board (or just one pad with a relay) from a battery and see whether the hob
    still takes the touch.
 2. **Heat.** A lithium cell must not be charged above 45 °C or used above
@@ -187,5 +190,7 @@ The KiCad files are generated: `design.py` describes every part, its nets and
 its place on the board and on the sheet, and the build checks that the
 schematic KiCad reads back matches it pin for pin. Routing is done by the
 autorouter, except for the relay-to-pad links and the supply spines between
-the sensor cut-outs, which are fixed. **`./build.sh pcb` discards manual
+the sensor cut-outs, which are fixed. The autorouter does not give the same
+result on every run and sometimes leaves a few connections open; the build
+then stops, and running it again usually helps. **`./build.sh pcb` discards manual
 routing**; to finish the board by hand, stop using that step.

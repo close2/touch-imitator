@@ -106,6 +106,12 @@ NOTCH_X1 = 6.2           # the cut-out runs from the left edge to here ...
 NOTCH_Y0 = 13.8          # ... and from here to the rear edge
 NOTCH_R = 1.0            # inside corner (milled)
 CELL_L, CELL_W, CELL_T = 22.5, 12.0, 4.2    # LP401220 with protection board, thickest case
+# Ground areas on the glass side, in the two strips between the key groups
+# (where the digits are).  The board has no earth connection, so its ground
+# has to couple to the hob through the glass; these areas enlarge that path.
+# Each strip keeps 7.5 mm from the nearest key centre, like the rings do.
+GROUND_STRIPS = [(88.0, 111.2), (164.8, 188.0)]      # x from, to
+
 # Receiver coil: lies on the three relays around this point, under the roof
 COIL_XY = (10.2, 10.0)
 COIL_D, COIL_T = 20.0, 1.2
