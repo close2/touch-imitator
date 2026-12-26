@@ -92,9 +92,9 @@ add("J1", "Tail: +5V GND CANH CANL", "Connector_Generic:Conn_01x04", FP_TAIL,
     {1: "+5V_IN", 2: "GND", 3: "CANH", 4: "CANL"}, (g.TAIL_X, g.TAIL_Y), 0,
     (SX, SY), 180, src="-", note="Solder pads for the flat tail cable")
 add("F1", "500mA PTC", "Device:Polyfuse", FP_FUSE, {1: "+5V_IN", 2: "+5V"},
-    (116.6, -8.6), 180, (SX + 12 * M, SY - 2 * M), 90, mpn="SMD1812B050TF")
+    (156.0, 15.6), 180, (SX + 12 * M, SY - 2 * M), 90, mpn="SMD1812B050TF")
 add("D1", "1N5819", "Device:D_Schottky", FP_SOD123, {1: "+5V", 2: "GND"},
-    (110.2, -8.6), 0, (SX + 20 * M, SY + 2 * M), 270, mpn="1N5819 SOD-123",
+    (158.5, 34.0), 0, (SX + 20 * M, SY + 2 * M), 270, mpn="1N5819 SOD-123",
     note="Reverse-polarity clamp: a reversed supply trips F1")
 C("10u", "+5V", "GND", (124.0, 9.7), 90, (SX + 26 * M, SY + 2 * M), mpn="CL21A106KOQNNNG")
 add("U2", "AP2115M-3.3", PROJECT + ":AP2115M-3.3", FP_SOIC8,
@@ -148,18 +148,18 @@ TEXTS.append((CX - 40.64, CY - 22.86,
               "KNOB BOX LINK  CAN over the tail (leave out for Bluetooth only)", 2.5))
 add("U3", "TJA1050T", PROJECT + ":TJA1050T", FP_SOIC8,
     {1: "CAN_TXD5", 2: "GND", 3: "+5V", 4: "CAN_RXD5", 5: None, 6: "CANL", 7: "CANH", 8: "GND"},
-    (140.0, -8.6), 0, (CX, CY), mpn="TJA1050T/CM,118")
-C("100n", "+5V", "GND", (146.1, -8.6), 90, (CX + 18 * M, CY + 2 * M), mpn="KGM21KR51H104KU")
-R("1k", "CAN_TX", "CAN_TXD5", (149.2, -8.6), 90, (CX - 14 * M, CY - 2 * M), 90,
+    (158.5, 22.0), 0, (CX, CY), mpn="TJA1050T/CM,118")
+C("100n", "+5V", "GND", (163.3, 22.0), 90, (CX + 18 * M, CY + 2 * M), mpn="KGM21KR51H104KU")
+R("1k", "CAN_TX", "CAN_TXD5", (154.2, 27.0), 90, (CX - 14 * M, CY - 2 * M), 90,
   mpn="CRG0603F1K0", note="Limits current from the 5 V pull-up inside the TJA1050")
-R("1k", "CAN_RXD5", "CAN_RX", (151.4, -8.6), 90, (CX - 14 * M, CY - 6 * M), 90,
+R("1k", "CAN_RXD5", "CAN_RX", (156.4, 27.0), 90, (CX - 14 * M, CY - 6 * M), 90,
   mpn="CRG0603F1K0", note="5 V to 3.3 V divider, upper leg")
-R("1k", "CAN_RX", "CAN_RX_MID", (153.6, -8.6), 90, (CX - 24 * M, CY + 4 * M), 0,
+R("1k", "CAN_RX", "CAN_RX_MID", (158.6, 27.0), 90, (CX - 24 * M, CY + 4 * M), 0,
   mpn="CRG0603F1K0", note="Divider, lower leg 1 of 2")
-R("1k", "CAN_RX_MID", "GND", (155.8, -8.6), 90, (CX - 24 * M, CY + 14 * M), 0,
+R("1k", "CAN_RX_MID", "GND", (160.8, 27.0), 90, (CX - 24 * M, CY + 14 * M), 0,
   mpn="CRG0603F1K0", note="Divider, lower leg 2 of 2", quiet=(1,))
 LINKS.append(("R6", 2, "R7", 1))
-R("120R", "CANH", "CANL", (160.2, -8.6), 0, (CX + 26 * M, CY), 0, big=True,
+R("120R", "CANH", "CANL", (158.5, 31.0), 0, (CX + 26 * M, CY), 0, big=True,
   note="Bus termination; 100R from the inventory also works on a short cable")
 
 # -------------------------------------------------------- shift registers ---
@@ -262,14 +262,17 @@ for d, (dname, dx, row, side) in enumerate(g.DIGITS):
                  "Check which end is the collector before soldering.", group="digit " + dname)
     add("U%d" % (7 + d), "74HC4051", "74xx:74HC4051", FP_SOIC16, pins, (mux_x, dy), 0,
         (bx + 50 * M, DY + 8 * M), mpn="74HC4051D", group="digit " + dname)
+    # Top digits: passives in the strip behind the multiplexer.  Bottom
+    # digits: at the edges of the passage between the key rows, which has to
+    # stay open for the tracks that run along the board.
     if row == "T":
-        ys = (27.3, 29.7, 32.1)
+        pp = [(mux_x, 27.3), (mux_x, 29.7), (mux_x, 32.1)]
     else:
-        ys = (7.2, 9.6, 12.0)
-    C("100n", "+3V3", "GND", (mux_x, ys[0]), 0, (bx + 62 * M, DY - 2 * M), mpn="KGM21KR51H104KU")
-    R("100k", "SENSE_" + dname, "GND", (mux_x, ys[1]), 0, (bx + 62 * M, DY + 12 * M), 0, big=True,
+        pp = [(mux_x, 6.4), (mux_x - 2.0, 13.6), (mux_x + 2.45, 13.6)]
+    C("100n", "+3V3", "GND", pp[0], 0, (bx + 62 * M, DY - 2 * M), mpn="KGM21KR51H104KU")
+    R("100k", "SENSE_" + dname, "GND", pp[1], 0, (bx + 62 * M, DY + 12 * M), 0, big=True,
       note="Sensor load. Raise it if the lit/unlit difference is too small.")
-    C("100n", "SENSE_" + dname, "GND", (mux_x, ys[2]), 0, (bx + 68 * M, DY + 12 * M),
+    C("100n", "SENSE_" + dname, "GND", pp[2], 0, (bx + 68 * M, DY + 12 * M),
       mpn="KGM21KR51H104KU", note="10 ms low-pass against display flicker")
 
 # PWR_FLAGs so that ERC knows the rails are driven

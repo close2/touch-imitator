@@ -19,10 +19,11 @@ not from a ruler on the glass (see [Geometry](#geometry)).
 
 ## What differs from the concept documents
 
-- **Rigid board instead of a flex.** A 260 × 48 mm, 1.6 mm, two-layer FR4 board
+- **Rigid board instead of a flex.** A 260 × 43.5 mm, 1.6 mm, two-layer FR4 board
   lies on the glass. All parts are on top; the bottom carries only the touch
   pads and stays flat. Only the tail is thin: a flat cable or flex strip
-  soldered to four pads (J1) at the front edge.
+  soldered to four pads (J1) at the front edge, in the gap
+  between the timer keys.
 - **Reverse-mount phototransistors.** They sit on top and look down through a
   cut-out in the board, so the board itself is the light baffle. This needs the
   1.6 mm thickness: the lens is 1.55 mm tall.
@@ -105,7 +106,7 @@ do not.
 named dimensions, one body, six fully constrained sketches. Open the *ReadMe*
 object in the model tree for a guided tour.
 
-- 263.8 × 51.8 × 6.2 mm shell; the rim stops 0.2 mm above the glass, leaving
+- 263.8 × 47.3 × 6.2 mm shell; the rim stops 0.2 mm above the glass, leaving
   room for thin double-sided tape or a seal.
 - A post above every touch pad presses the pad onto the glass.
 - Two 2 mm holes above the status LEDs take pieces of clear 1.75 mm filament

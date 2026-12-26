@@ -172,7 +172,7 @@ def main():
     fps = [touch_pad(), sensor(),
            solder_pads("SolderPads_1x04_P2.54mm_Tail",
                        "Four pads for soldering the flat tail cable: +5V, GND, CANH, CANL",
-                       ["5V", "GND", "H", "L"], 1.7, 4.0, -3.0),
+                       ["5V", "GND", "H", "L"], 1.7, g.TAIL_PAD_H, -2.3),
            solder_pads("SolderPads_1x06_P2.54mm_Prog",
                        "Programming pads: GND, 3V3, EN, IO0, TX (from ESP32), RX (to ESP32)",
                        ["G", "3V", "EN", "IO0", "TX", "RX"], 1.6, 2.6, 2.3),

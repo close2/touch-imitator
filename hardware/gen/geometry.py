@@ -89,7 +89,7 @@ SIGHT_HOLE_D = 1.5       # hole in the middle of each pad to see the key symbol
 PCB_T = 1.6              # board thickness (the sensor dome needs 1.6 mm)
 
 BOARD_X0, BOARD_X1 = -8.5, 251.5
-BOARD_Y0, BOARD_Y1 = -11.5, 36.5
+BOARD_Y0, BOARD_Y1 = -7.0, 36.5
 BOARD_R = 3.0            # corner radius
 
 # Sensor cut-out (Everlight PT26-21C/TR8 reverse mount, data sheet hole 2.1 x 2.3)
@@ -100,8 +100,10 @@ MODULE_X0, MODULE_X1 = 114.5, 140.0
 MODULE_Y0, MODULE_Y1 = 17.0, 35.0
 ANTENNA_LEN = 6.3        # no copper under this part of the module
 
-# Tail solder pads (J1), centre
-TAIL_X, TAIL_Y = 128.05, -8.6
+# Tail solder pads (J1), centre: at the front edge, in the gap between the
+# timer keys T_SEL and T_PLUS
+TAIL_X, TAIL_Y = 147.15, -5.3
+TAIL_PAD_H = 2.6
 
 # Status LEDs (D2 red, D3 green): the cover puts a light shield around them
 LED_XY = [(193.2, 32.4), (198.8, 32.4)]
