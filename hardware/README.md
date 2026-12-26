@@ -131,8 +131,9 @@ else on the board takes well under 0.5 mA together.
    with a lot of capacitance to the hob's electronics. On `main` that is the
    supply under the hob. Here the board floats, and its own copper plus the
    cell may be too little. To enlarge the path, the glass side carries ground
-   copper in the two strips between the key groups (about 700 mm² in all,
-   tied to ground by 9 vias; it still keeps 7.5 mm from every key centre).
+   copper in the two strips between the key groups (about 960 mm² in all,
+   with as much again on the top side and some 80 vias joining the two; it
+   still keeps 7.5 mm from every key centre).
    Whether that is enough is unknown. Try this before building anything: run the wired
    board (or just one pad with a relay) from a battery and see whether the hob
    still takes the touch.

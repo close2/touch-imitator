@@ -371,7 +371,8 @@ def stitch(board, B, dia=0.8, drill=0.4, pitch=4.0):
                 B.via(p, "GND", dia=dia, drill=drill, lock=True)   # locked = ours
                 vias.append((p, dia, "GND"))
                 placed.append(p)
-    print("ground stitching: %d vias" % len(placed))
+    print("ground vias on tracks: %d" % len(placed))
+    return free, placed, vias
 
 
 def import_ses(path):
@@ -395,16 +396,48 @@ def finish(board):
     pts = [(gx0, gy0), (gx1, gy0), (gx1, gy1), (gx0, gy1)]
     add(pts, [pcbnew.F_Cu], "GND top")
     add(pts, [pcbnew.B_Cu], "GND bottom")
-    if not stitched:
-        stitch(board, B)
+    # Ground strips: copper on both sides.  The top side reaches the ground
+    # pins of the parts by itself; vias then tie the glass side to it.
     for i, (sx0, sx1) in enumerate(g.GROUND_STRIPS):
-        add([(sx0, g.BOARD_Y0 + 0.5), (sx1, g.BOARD_Y0 + 0.5),
-             (sx1, g.BOARD_Y1 - 0.5), (sx0, g.BOARD_Y1 - 0.5)], [pcbnew.B_Cu], "GND strip %d" % (i + 1))
+        pts = [(sx0, g.BOARD_Y0 + 0.5), (sx1, g.BOARD_Y0 + 0.5),
+               (sx1, g.BOARD_Y1 - 0.5), (sx0, g.BOARD_Y1 - 0.5)]
+        add(pts, [pcbnew.B_Cu], "GND strip %d" % (i + 1))
+        add(pts, [pcbnew.F_Cu], "GND strip %d top" % (i + 1))
+    if not stitched:
+        free, placed, vias = stitch(board, B)
+        zone = {z.GetZoneName(): z for z in board.Zones()}
+        glass = [zone["GND strip %d" % (i + 1)] for i in range(len(g.GROUND_STRIPS))]
+        top = [zone["GND strip %d top" % (i + 1)] for i in range(len(g.GROUND_STRIPS))]
+        # First fill keeps every piece of copper on the glass side, also those
+        # without a connection, so that we can see where a via would rescue one.
+        for z in glass:
+            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        rim = 0.4 + 0.2                          # via radius and a little copper around it
+        n = 0
+        for (sx0, sx1), zt, zg in zip(g.GROUND_STRIPS, top, glass):
+            y = g.BOARD_Y0 + 1.5
+            while y < g.BOARD_Y1 - 1.5:
+                x = sx0 + 1.2
+                while x < sx1 - 1.2:
+                    probe = [(x, y), (x + rim, y), (x - rim, y), (x, y + rim), (x, y - rim)]
+                    if all(zt.HitTestFilledArea(pcbnew.F_Cu, P(*q)) and
+                           zg.HitTestFilledArea(pcbnew.B_Cu, P(*q)) for q in probe) \
+                            and all(math.dist((x, y), q) >= 2.5 for q in placed) and free((x, y)):
+                        B.via((x, y), "GND", dia=0.8, drill=0.4, lock=True)
+                        placed.append((x, y))
+                        vias.append(((x, y), 0.8, "GND"))
+                        n += 1
+                    x += 0.5
+                y += 0.5
+        print("ground vias between the two sides: %d" % n)
+        for z in glass:
+            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     for z in board.Zones():
         if z.GetZoneName().startswith("GND strip"):
             z.CalculateFilledArea()
-            print(    "%s: %.0f mm2 of copper on the glass side" % (z.GetZoneName(), z.GetFilledArea() / 1e12))
+            print("%s: %.0f mm2 of copper" % (z.GetZoneName(), z.GetFilledArea() / 1e12))
     pcbnew.SaveBoard(PCB, board)
     tracks = [t for t in board.Tracks()]
     vias = sum(1 for t in tracks if t.Type() == pcbnew.PCB_VIA_T)
