@@ -575,7 +575,11 @@
       },
       {
         "netclass": "Power",
-        "pattern": "+5V_IN"
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBAT"
       },
       {
         "netclass": "TouchPad",

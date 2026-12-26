@@ -1,0 +1,45 @@
+(footprint "SolderPads_1x02_P2.54mm_Receiver"
+	(version 20240108)
+	(generator "touch_imitator_gen")
+	(layer "F.Cu")
+	(descr "Two pads for the output of the wireless power receiver: +5V, GND")
+	(attr exclude_from_pos_files)
+	(property "Reference" "REF**"
+		(at 0 3.9 0)
+		(layer "F.Fab")
+		(effects
+			(font (size 0.8 0.8) (thickness 0.12))
+		)
+	)
+	(property "Value" "SolderPads_1x02_P2.54mm_Receiver"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font (size 0.5 0.5) (thickness 0.075))
+		)
+	)
+	(pad "1" smd roundrect (at -1.27 0) (size 1.7 2.6) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.15))
+	(fp_text user "5V"
+		(at -1.27 -2.3 0)
+		(layer "F.SilkS")
+		(effects
+			(font (size 0.8 0.8) (thickness 0.12))
+		)
+	)
+	(pad "2" smd roundrect (at 1.27 0) (size 1.7 2.6) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.15))
+	(fp_text user "G"
+		(at 1.27 -2.3 0)
+		(layer "F.SilkS")
+		(effects
+			(font (size 0.8 0.8) (thickness 0.12))
+		)
+	)
+	(fp_rect
+		(start -2.42 -1.6)
+		(end 2.42 1.6)
+		(stroke (width 0.05) (type solid))
+		(fill no)
+		(layer "F.CrtYd")
+	)
+)

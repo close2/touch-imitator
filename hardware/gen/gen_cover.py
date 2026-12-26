@@ -64,7 +64,7 @@ PARAMS = [
     ("pcb_t", G.PCB_T, "board thickness"),
     ("part_h", G.H_MODULE, "tallest part on the board (ESP32 module)"),
     ("row_pitch", G.ROW_PITCH, "bottom key row to top key row"),
-    ("tail_x", G.TAIL_X, "centre of the tail solder pads"),
+    ("cell_t", G.CELL_T, "the cell, which lies on the glass in the cut-out of the board"),
     ("led_x", G.LED_XY[0][0], "first status LED"),
     ("led_y", G.LED_XY[0][1], "status LED row"),
     ("led_pitch", G.LED_XY[1][0] - G.LED_XY[0][0], "first to second status LED"),
@@ -79,12 +79,12 @@ PARAMS = [
     ("led_hole_d", 2.0, "light pipe hole: a piece of clear 1.75 mm filament"),
     ("led_tube_wall", 0.8, "wall of the tube around the light pipe"),
     ("led_tube_gap", 2.0, "the tube ends this far above the board"),
-    ("tail_slot_w", 13.0, "width of the slot for the tail"),
-    ("tail_slot_gap", 1.0, "slot height above the board surface"),
+    ("cell_gap", 0.6, "air above the cell: it swells a little with age"),
     ("bed_chamfer", 0.6, "chamfer on the roof edge (lies on the print bed)"),
 
     (None, "Derived - do not edit, change the inputs above", None),
-    ("cavity_top", "=pcb_t + part_h + headroom", "underside of the roof, from the glass"),
+    ("cavity_top", "=max(pcb_t + part_h + headroom; cell_t + cell_gap)",
+     "underside of the roof, from the glass: the board with its parts or the cell, whichever is taller"),
     ("cover_h", "=cavity_top + roof_t", "total height above the glass"),
     ("inner_x0", "=board_x0 - fit_gap", "cavity, left"),
     ("inner_x1", "=board_x1 + fit_gap", "cavity, right"),
@@ -282,48 +282,20 @@ def build(doc):
     leds.Occurrences = 2
     leds.setExpression("Length", "Params.led_pitch")
     body.Tip = leds
-
-    # 6 -- slot in the front wall for the tail ---------------------------------
-    # Symmetric about a construction line at tail_x, so only the width and the
-    # centre are dimensioned.
-    sk = new_sketch(body, "TailSlotSketch", "Params.seal_t")
-    tx, w = val(sh, "tail_x"), val(sh, "tail_slot_w")
-    ya, yb = val(sh, "outer_y0") - 1.0, val(sh, "board_y0")
-    pts = [(tx - w / 2, ya), (tx + w / 2, ya), (tx + w / 2, yb), (tx - w / 2, yb)]
-    for i in range(4):                                         # 0 front, 1 right, 2 rear, 3 left
-        sk.addGeometry(Part.LineSegment(V(*pts[i], 0), V(*pts[(i + 1) % 4], 0)))
-    for i in range(4):
-        sk.addConstraint(C("Coincident", i, 2, (i + 1) % 4, 1))
-    sk.addConstraint(C("Horizontal", 2))         # three of the four sides: the
-    sk.addConstraint(C("Vertical", 1))           # fourth follows, a constraint
-    sk.addConstraint(C("Vertical", 3))           # on it would be redundant
-    axis = sk.addGeometry(Part.LineSegment(V(tx, ya, 0), V(tx, yb, 0)), True)
-    sk.addConstraint(C("Vertical", axis))
-    sk.addConstraint(C("PointOnObject", axis, 1, 0))
-    sk.addConstraint(C("PointOnObject", axis, 2, 2))
-    sk.addConstraint(C("Symmetric", 0, 1, 0, 2, axis))
-    dim(sk, C("DistanceX", -1, 1, axis, 1, tx), "tail_x", "Params.tail_x")
-    dim(sk, C("DistanceX", 0, 1, 0, 2, w), "slot_w", "Params.tail_slot_w")
-    dim(sk, C("DistanceY", 0, 1, -1, 1, -ya), "outside", "1 mm - Params.outer_y0")
-    dim(sk, C("DistanceY", 2, 1, -1, 1, -yb), "inside", "-Params.board_y0")
-    slot = body.newObject("PartDesign::Pocket", "TailSlot")
-    slot.Profile = sk
-    slot.Reversed = True
-    slot.setExpression("Length", "Params.pcb_t + Params.tail_slot_gap - Params.seal_t")
     doc.recompute()
 
-    # 7 -- edge treatment, last ------------------------------------------------
+    # 6 -- edge treatment, last ------------------------------------------------
     # A chamfer has to name edges of the solid, the one thing that cannot be
     # tied to the origin.  Keeping it last means nothing else depends on it.
     top = val(sh, "cover_h")
     edges = []
-    for i, e in enumerate(slot.Shape.Edges, 1):
+    for i, e in enumerate(leds.Shape.Edges, 1):
         on_top = all(abs(v.Z - top) < 1e-6 for v in e.Vertexes)
         led_hole = e.isClosed() and e.Length < 20
         if on_top and not led_hole and abs(e.BoundBox.ZLength) < 1e-6:
             edges.append("Edge%d" % i)
     chamfer = body.newObject("PartDesign::Chamfer", "BedChamfer")
-    chamfer.Base = (slot, edges)
+    chamfer.Base = (leds, edges)
     chamfer.setExpression("Size", "Params.bed_chamfer")
     body.Tip = chamfer
     doc.recompute()
@@ -349,9 +321,15 @@ How to read this model
     HoldDownPosts   one post over every touch pad, pressing it onto the glass
     LedTube/LedHole tube and hole for a light pipe above the first status LED
     SecondLed       the same two features repeated for the second LED
-    TailSlot        opening in the front wall for the tail
     BedChamfer      edge of the roof, which lies on the print bed
   PCB         the board exported from KiCad, for reference only.
+
+Battery
+  Nothing in the cover is special for it: the rear left corner of the board
+  is cut away, the cell lies there on the glass between the board and the
+  walls, and the receiver coil lies on the three relays next to it.  The one
+  trace in the model is cavity_top = max(board with parts; cell), which shows
+  how to let two things decide one dimension.
 
 Things to try
   - Double-click a sketch: it is fully constrained (all green).  Dimensions
@@ -395,8 +373,10 @@ def check(doc, sh, body, pcb_shape):
               ("roof", (100, 30, g("cover_h") - 0.3), True),
               ("wall", (g("outer_x0") + 0.5, 10, 3), True),
               ("bed chamfer", (g("outer_x0") + 0.1, 10, g("cover_h") - 0.1), False),
-              ("tail slot", (g("tail_x"), g("outer_y0") + 0.5, 1.0), False),
-              ("wall above tail slot", (g("tail_x"), g("outer_y0") + 0.5, 4.0), True)]
+              ("front wall is closed", (147, g("outer_y0") + 0.5, 1.0), True),
+              ("room for the cell", (G.BOARD_X0 + 7, G.NOTCH_Y0 + 11, g("cell_t") + 0.3), False),
+              ("room for the coil", (G.COIL_XY[0], G.COIL_XY[1],
+                                     g("pcb_t") + G.H_RELAY + G.COIL_T), False)]
     for name, x, row, _s in G.KEYS:
         probes.append(("post " + name, (x, G.ROW_Y[row], g("pcb_t") + 0.2), True))
         probes.append(("no post below board top " + name, (x, G.ROW_Y[row], g("pcb_t") - 0.2), False))

@@ -39,7 +39,7 @@ def to_board(pos):
 
 NETCLASSES = [
     # name, clearance, track, via diameter, via drill, patterns
-    ("Power", 0.2, 0.4, 0.8, 0.4, ["GND", "+3V3", "+5V", "+5V_IN"]),
+    ("Power", 0.2, 0.4, 0.8, 0.4, ["GND", "+3V3", "+5V", "VSYS", "VBAT"]),
     ("TouchPad", 1.0, 0.25, 0.6, 0.3, ["PAD_*"]),
 ]
 
@@ -230,18 +230,27 @@ def place():
     B = Builder(board)
     fps = {p.ref: B.footprint(p) for p in d.PARTS}
 
-    # outline with rounded corners
+    # outline: a rectangle with the rear left corner left away for the cell.
+    # Every corner is a right angle, rounded with its own radius.
     x0, x1, y0, y1, r = g.BOARD_X0, g.BOARD_X1, g.BOARD_Y0, g.BOARD_Y1, g.BOARD_R
-    k = r * (1 - math.sqrt(0.5))
+    nx, ny, nr = g.NOTCH_X1, g.NOTCH_Y0, g.NOTCH_R
+    corners = [((x0, y0), r), ((x1, y0), r), ((x1, y1), r), ((nx, y1), nr), ((nx, ny), nr),
+               ((x0, ny), nr)]
     E = pcbnew.Edge_Cuts
-    B.shape_line((x0 + r, y0), (x1 - r, y0), E)
-    B.shape_line((x1, y0 + r), (x1, y1 - r), E)
-    B.shape_line((x1 - r, y1), (x0 + r, y1), E)
-    B.shape_line((x0, y1 - r), (x0, y0 + r), E)
-    B.shape_arc((x1 - r, y0), (x1 - k, y0 + k), (x1, y0 + r), E)
-    B.shape_arc((x1, y1 - r), (x1 - k, y1 - k), (x1 - r, y1), E)
-    B.shape_arc((x0 + r, y1), (x0 + k, y1 - k), (x0, y1 - r), E)
-    B.shape_arc((x0, y0 + r), (x0 + k, y0 + k), (x0 + r, y0), E)
+    n = len(corners)
+    ends = []
+    for i, (v, cr) in enumerate(corners):
+        p, q = corners[i - 1][0], corners[(i + 1) % n][0]
+        din = [(v[j] - p[j]) / math.dist(v, p) for j in (0, 1)]
+        dout = [(q[j] - v[j]) / math.dist(q, v) for j in (0, 1)]
+        k = cr * (1 - math.sqrt(0.5))
+        a = (v[0] - cr * din[0], v[1] - cr * din[1])
+        b_ = (v[0] + cr * dout[0], v[1] + cr * dout[1])
+        mid = (v[0] + k * (dout[0] - din[0]), v[1] + k * (dout[1] - din[1]))
+        B.shape_arc(a, mid, b_, E)
+        ends.append((a, b_))
+    for i in range(n):
+        B.shape_line(ends[i][1], ends[(i + 1) % n][0], E)
 
     # touch pads: fixed link relay -> via -> pad, and a keep-out above each pad
     for i, (name, kx, row, side) in enumerate(g.KEYS):
@@ -283,9 +292,9 @@ def place():
            [pcbnew.F_Cu, pcbnew.B_Cu], keepout=("tracks", "vias", "pour"), name="antenna")
 
     # silkscreen
-    B.text("touch-imitator rev A", (24, 33.3), size=1.5, bold=True)
-    B.text("AEG HK634250XB - copper pads face the glass", (24, 30.8), size=1.0)
-    B.text("BACK OF HOB", (75, 34.0), size=1.0)
+    B.text("touch-imitator rev A, battery", (76, 33.3), size=1.5, bold=True)
+    B.text("AEG HK634250XB - copper pads face the glass", (80, 30.8), size=1.0)
+    B.text("BACK OF HOB", (98, 34.6), size=0.8)
     B.text("3V3 / collector side of each sensor: towards the digit centre line, see README",
            (62, 28.2), size=0.8)
     for dname, dx, row, _side in g.DIGITS:

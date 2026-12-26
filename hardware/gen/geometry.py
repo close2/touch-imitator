@@ -100,10 +100,15 @@ MODULE_X0, MODULE_X1 = 114.5, 140.0
 MODULE_Y0, MODULE_Y1 = 17.0, 35.0
 ANTENNA_LEN = 6.3        # no copper under this part of the module
 
-# Tail solder pads (J1), centre: at the front edge, in the gap between the
-# timer keys T_SEL and T_PLUS
-TAIL_X, TAIL_Y = 147.15, -5.3
-TAIL_PAD_H = 2.6
+# Cut-out for the cell: the rear left corner of the board is left away, and
+# the cell lies there directly on the glass, under the same roof as the board.
+NOTCH_X1 = 6.2           # the cut-out runs from the left edge to here ...
+NOTCH_Y0 = 13.8          # ... and from here to the rear edge
+NOTCH_R = 1.0            # inside corner (milled)
+CELL_L, CELL_W, CELL_T = 22.5, 12.0, 4.2    # LP401220 with protection board, thickest case
+# Receiver coil: lies on the three relays around this point, under the roof
+COIL_XY = (10.2, 10.0)
+COIL_D, COIL_T = 20.0, 1.2
 
 # Status LEDs (D2 red, D3 green): the cover puts a light shield around them
 LED_XY = [(193.2, 32.4), (198.8, 32.4)]
@@ -112,7 +117,7 @@ LED_XY = [(193.2, 32.4), (198.8, 32.4)]
 H_MODULE = 3.2           # ESP32-WROOM-32 incl. shield can
 H_RELAY = 2.2            # SOP-4 photo relay
 H_SENSOR = 0.5           # reverse-mounted sensor sits 0.3 mm above the board
-H_SMALL = 1.9            # SOIC, 1210 capacitor, fuse
+H_SMALL = 1.9            # SOIC, 1210 capacitor
 
 
 def key_xy(name):

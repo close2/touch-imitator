@@ -114,12 +114,6 @@ def custom_symbols():
         right=[("1", "VOUT", "power_out"), ("2", "NC", "no_connect"),
                ("3", "NC", "no_connect"), ("4", "NC", "no_connect")],
         bottom=[("6", "GND", "power_in"), ("7", "GND", "power_in")], width=15.24, tb_x=-1.27, tb_pitch=5.08)
-    out["TJA1050T"] = box_symbol(
-        "TJA1050T", "High-speed CAN transceiver, 5 V, SOIC-8",
-        left=[("1", "TXD", "input"), ("4", "RXD", "output"), ("8", "S", "input")],
-        right=[("7", "CANH", "bidirectional"), ("6", "CANL", "bidirectional"),
-               ("5", "Vref", "passive")],
-        top=[("3", "VCC", "power_in")], bottom=[("2", "GND", "power_in")], width=20.32, tb_x=2.54)
 
     pt = lib_symbol("Device", "Q_Photo_NPN")
     pt[1] = "PT26-21C"

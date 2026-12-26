@@ -167,12 +167,41 @@ def esp32_tight():
     return keep, (min(xs), min(ys), max(xs), max(ys))
 
 
+def charger_fp():
+    """SOIC-8 with exposed pad; the library's 0.2 mm thermal vias widened to 0.3 mm."""
+    src = parse(open(KICAD_FP + "Package_SO.pretty/"
+                     "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm_ThermalVias.kicad_mod").read())
+    for p in find(src, "pad"):
+        drill = first(p, "drill")
+        if drill is not None and float(drill[1]) < 0.3:
+            drill[1] = 0.3
+    src[1] = "SOIC-8-1EP_3.9x4.9mm_ThermalVias_Drill0.3"
+    return src
+
+
+def crystal_fp():
+    """2 x 6 mm cylinder crystal lying on the board, its leads bent onto two pads."""
+    items = [text("Reference", "REF**", 0, -2.2, "F.Fab", 0.6),
+             text("Value", "32.768kHz", 0, 2.2, "F.Fab", 0.5, hide=True),
+             smd("1", -1.1, 0, 1.2, 1.6, layers=("F.Cu", "F.Mask")),
+             smd("2", 1.1, 0, 1.2, 1.6, layers=("F.Cu", "F.Mask")),
+             rect(-1.0, 1.2, 1.0, 7.2, "F.Fab", 0.1), rect(-1.0, 1.2, 1.0, 7.2, "F.SilkS", 0.12),
+             rect(-1.8, -1.0, 1.8, 7.5, "F.CrtYd")]
+    return footprint("Crystal_Cylinder_2x6mm_Lying",
+                     "32.768 kHz cylinder crystal (2 x 6 mm) laid flat; the bottom of the "
+                     "board has to stay flat, so the leads are soldered to pads", items)
+
+
 def main():
     os.makedirs(PRETTY, exist_ok=True)
     fps = [touch_pad(), sensor(),
-           solder_pads("SolderPads_1x04_P2.54mm_Tail",
-                       "Four pads for soldering the flat tail cable: +5V, GND, CANH, CANL",
-                       ["5V", "GND", "H", "L"], 1.7, g.TAIL_PAD_H, -2.3),
+           solder_pads("SolderPads_1x02_P2.54mm_Receiver",
+                       "Two pads for the output of the wireless power receiver: +5V, GND",
+                       ["5V", "G"], 1.7, 2.6, -2.3),
+           solder_pads("SolderPads_1x02_P2.54mm_Cell",
+                       "Two pads for the leads of the cell: +, -",
+                       ["B+", "B-"], 1.7, 2.6, 2.3),
+           charger_fp(), crystal_fp(),
            solder_pads("SolderPads_1x06_P2.54mm_Prog",
                        "Programming pads: GND, 3V3, EN, IO0, TX (from ESP32), RX (to ESP32)",
                        ["G", "3V", "EN", "IO0", "TX", "RX"], 1.6, 2.6, 2.3),
